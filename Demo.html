@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fair Fare — Ride Cost Checker</title>
+<style>
+  :root {
+    --paper: #F7F4EC;
+    --ink: #1C1A16;
+    --muted: #8A8371;
+    --line: #D9D2BF;
+    --amber: #C4791E;
+    --flag: #B23A2E;
+    --ok: #3D6B4C;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    background: #EBE7DC;
+    background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0);
+    background-size: 14px 14px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+  }
+
+  .receipt {
+    width: 100%;
+    max-width: 480px;
+    background: var(--paper);
+    padding: 32px 28px 28px;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .receipt::before, .receipt::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 10px 0, transparent 7px, var(--paper) 7px) repeat-x;
+    background-size: 20px 14px;
+  }
+  .receipt::before { top: -7px; transform: rotate(180deg); background-color: #EBE7DC; }
+  .receipt::after { bottom: -7px; background-color: #EBE7DC; }
+
+  .header { text-align: center; margin-bottom: 20px; }
+  .eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 4px 0 2px;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1.5px dashed var(--line);
+    margin: 20px 0;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  select, input {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 8px 8px;
+    border: 1px solid var(--line);
+    background: #FFFDF8;
+    color: var(--ink);
+  }
+  select:focus, input:focus { outline: 2px solid var(--amber); outline-offset: -1px; }
+
+  .actual-fare-toggle {
+    margin: 14px 0 4px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button.submit {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button.submit:hover { background: #34302A; }
+  button.submit:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .divider2 { border: none; border-top: 1.5px dashed var(--line); margin: 22px 0 16px; }
+
+  .result { display: none; }
+  .result.show { display: block; }
+
+  .meter-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Courier New', monospace;
+    margin-bottom: 6px;
+  }
+  .meter-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .meter-value { font-size: 15px; font-weight: 700; }
+  .meter-value.big {
+    font-size: 32px;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flag-banner {
+    margin: 14px 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    border-left: 3px solid var(--flag);
+    background: #F7EAE7;
+    color: var(--flag);
+    display: none;
+  }
+  .flag-banner.show { display: block; }
+  .ok-banner {
+    margin: 14px 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    border-left: 3px solid var(--ok);
+    background: #E9F0EA;
+    color: var(--ok);
+    display: none;
+  }
+  .ok-banner.show { display: block; }
+
+  .drivers { margin-top: 14px; }
+  .drivers-title {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .driver-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 5px 0;
+    border-bottom: 1px dotted var(--line);
+  }
+  .driver-feat { color: var(--ink); }
+  .driver-impact { font-family: 'Courier New', monospace; font-weight: 700; }
+  .driver-impact.up { color: var(--flag); }
+  .driver-impact.down { color: var(--ok); }
+
+  .footer-note {
+    margin-top: 20px;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .error-box {
+    display: none;
+    margin-top: 12px;
+    padding: 10px;
+    background: #F7EAE7;
+    color: var(--flag);
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+  }
+  .error-box.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="receipt">
+  <div class="header">
+    <div class="eyebrow">Fare Transparency Tool</div>
+    <div class="title">Fair Fare Check</div>
+    <div class="subtitle">Enter ride conditions to see the expected<br>fare and whether the charge looks justified.</div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="field-row">
+    <div class="field">
+      <label for="cab_type">Platform</label>
+      <select id="cab_type">
+        <option>Uber</option>
+        <option>Lyft</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="name">Ride Type</label>
+      <select id="name"></select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="source">Pickup Zone</label>
+      <select id="source"></select>
+    </div>
+    <div class="field">
+      <label for="destination">Dropoff Zone</label>
+      <select id="destination"></select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="distance">Distance (mi)</label>
+      <input type="number" id="distance" step="0.1" value="3.2" min="0.1">
+    </div>
+    <div class="field">
+      <label for="hour">Hour (0-23)</label>
+      <input type="number" id="hour" value="18" min="0" max="23">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="day_of_week">Day</label>
+      <select id="day_of_week">
+        <option value="0">Monday</option>
+        <option value="1">Tuesday</option>
+        <option value="2">Wednesday</option>
+        <option value="3">Thursday</option>
+        <option value="4">Friday</option>
+        <option value="5" selected>Saturday</option>
+        <option value="6">Sunday</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="short_summary">Weather</label>
+      <select id="short_summary"></select>
+    </div>
+  </div>
+
+  <label class="actual-fare-toggle">
+    <input type="checkbox" id="hasActual" style="width:auto;padding:0;">
+    I know the actual charged fare — check if it's justified
+  </label>
+
+  <div class="field-row" id="actualFareRow" style="display:none;">
+    <div class="field">
+      <label for="actual_fare">Actual Fare Charged ($)</label>
+      <input type="number" id="actual_fare" step="0.5" value="20">
+    </div>
+  </div>
+
+  <button class="submit" id="submitBtn">Check Fare</button>
+  <div class="error-box" id="errorBox"></div>
+
+  <hr class="divider2">
+
+  <div class="result" id="result">
+    <div class="meter-line">
+      <span class="meter-label">Expected Fair Fare</span>
+    </div>
+    <div class="meter-value big" id="predictedFare">$0.00</div>
+
+    <div id="gapSection" style="display:none; margin-top:10px;">
+      <div class="meter-line">
+        <span class="meter-label">Actual Charged</span>
+        <span class="meter-value" id="actualFareOut">$0.00</span>
+      </div>
+      <div class="meter-line">
+        <span class="meter-label">Gap</span>
+        <span class="meter-value" id="gapPct">0%</span>
+      </div>
+    </div>
+
+    <div class="flag-banner" id="flagBanner">⚠ FLAGGED — this fare is unusually high given the ride conditions.</div>
+    <div class="ok-banner" id="okBanner">✓ Within normal range for these conditions.</div>
+
+    <div class="drivers">
+      <div class="drivers-title">What's driving this prediction</div>
+      <div id="driversList"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Model: XGBoost trained on Boston Uber/Lyft trip data · Explanations via SHAP<br>
+    This is a data-driven reference point, not a legal or contractual fare determination.
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://localhost:8000";
+
+async function loadMetadata() {
+  try {
+    const res = await fetch(`${API_BASE}/metadata`);
+    const meta = await res.json();
+    populate("name", meta.valid_ride_types, "UberX");
+    populate("source", meta.valid_zones, "Back Bay");
+    populate("destination", meta.valid_zones, "Fenway");
+    populate("short_summary", meta.valid_weather, "Clear");
+  } catch (e) {
+    document.getElementById("errorBox").textContent =
+      "Can't reach the API at " + API_BASE + ". Make sure it's running (uvicorn app:app --port 8000).";
+    document.getElementById("errorBox").classList.add("show");
+  }
+}
+
+function populate(id, options, defaultVal) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  options.forEach(opt => {
+    const o = document.createElement("option");
+    o.value = opt;
+    o.textContent = opt;
+    if (opt === defaultVal) o.selected = true;
+    el.appendChild(o);
+  });
+}
+
+document.getElementById("hasActual").addEventListener("change", (e) => {
+  document.getElementById("actualFareRow").style.display = e.target.checked ? "flex" : "none";
+});
+
+document.getElementById("submitBtn").addEventListener("click", async () => {
+  const errorBox = document.getElementById("errorBox");
+  errorBox.classList.remove("show");
+
+  const payload = {
+    distance: parseFloat(document.getElementById("distance").value),
+    cab_type: document.getElementById("cab_type").value,
+    name: document.getElementById("name").value,
+    source: document.getElementById("source").value,
+    destination: document.getElementById("destination").value,
+    hour: parseInt(document.getElementById("hour").value),
+    day_of_week: parseInt(document.getElementById("day_of_week").value),
+    short_summary: document.getElementById("short_summary").value,
+  };
+
+  if (document.getElementById("hasActual").checked) {
+    payload.actual_fare = parseFloat(document.getElementById("actual_fare").value);
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/explain`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errorBox.textContent = data.detail || "Something went wrong.";
+      errorBox.classList.add("show");
+      return;
+    }
+    renderResult(data);
+  } catch (e) {
+    errorBox.textContent = "Can't reach the API at " + API_BASE + ". Make sure it's running.";
+    errorBox.classList.add("show");
+  }
+});
+
+function renderResult(data) {
+  document.getElementById("result").classList.add("show");
+  document.getElementById("predictedFare").textContent = `$${data.predicted_fare.toFixed(2)}`;
+
+  const gapSection = document.getElementById("gapSection");
+  const flagBanner = document.getElementById("flagBanner");
+  const okBanner = document.getElementById("okBanner");
+  flagBanner.classList.remove("show");
+  okBanner.classList.remove("show");
+
+  if (data.actual_fare !== null && data.actual_fare !== undefined) {
+    gapSection.style.display = "block";
+    document.getElementById("actualFareOut").textContent = `$${data.actual_fare.toFixed(2)}`;
+    document.getElementById("gapPct").textContent = `${data.gap_pct > 0 ? "+" : ""}${data.gap_pct}%`;
+    if (data.flagged_high_gap) {
+      flagBanner.classList.add("show");
+    } else {
+      okBanner.classList.add("show");
+    }
+  } else {
+    gapSection.style.display = "none";
+  }
+
+  const list = document.getElementById("driversList");
+  list.innerHTML = "";
+  data.top_drivers.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "driver-row";
+    const dir = d.impact > 0 ? "up" : "down";
+    row.innerHTML = `
+      <span class="driver-feat">${d.feature}</span>
+      <span class="driver-impact ${dir}">${d.impact > 0 ? "+" : ""}${d.impact.toFixed(2)}</span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+loadMetadata();
+</script>
+
+</body>
+</html>
