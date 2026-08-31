@@ -1,0 +1,38 @@
+{
+  "top_flagged_drivers": {
+    "tier_expected_price": 5.578761100769043,
+    "name_Lux Black XL": 0.923683226108551,
+    "distance": 0.7388061285018921,
+    "name_Shared": 0.6255931854248047,
+    "name_Black SUV": 0.4799450635910034,
+    "name_Lux Black": 0.33126503229141235,
+    "name_UberPool": 0.21436138451099396,
+    "name_WAV": 0.13064570724964142,
+    "name_UberX": 0.12974132597446442,
+    "name_Lux": 0.10569540411233902
+  },
+  "top_nonflagged_drivers": {
+    "tier_expected_price": 5.419494152069092,
+    "name_Lux Black XL": 1.0464563369750977,
+    "name_Black SUV": 0.9459211826324463,
+    "distance": 0.8829032182693481,
+    "name_Lux Black": 0.34897950291633606,
+    "name_Shared": 0.33944618701934814,
+    "name_UberPool": 0.20188535749912262,
+    "name_WAV": 0.13579939305782318,
+    "name_UberX": 0.13092774152755737,
+    "cab_type_Uber": 0.10851291567087173
+  },
+  "biggest_relative_drivers": {
+    "name_Shared": 0.28614699840545654,
+    "tier_expected_price": 0.15926694869995117,
+    "name_UberPool": 0.012476027011871338,
+    "destination_Financial District": 0.006144344806671143,
+    "destination_Theatre District": 0.004204977303743362,
+    "name_Lyft XL": 0.0041820332407951355,
+    "source_Theatre District": 0.0027776211500167847,
+    "destination_Haymarket Square": 0.002679746598005295,
+    "name_Lux": 0.0026322603225708008,
+    "name_Lyft": 0.0026137083768844604
+  }
+}
